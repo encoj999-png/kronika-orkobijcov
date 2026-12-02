@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kronika Orkobijcov</title>
+<meta name="description" content="Príbeh družiny Orkobijcov z Mečového pobrežia.">
+<link rel="stylesheet" href="css/kniha.css">
+</head>
+<body>
+<main class="stage">
+  <div id="kniha-obal"><div class="nacitavam">Otváram kroniku…</div></div>
+  <nav class="ovladanie" aria-label="Listovanie">
+    <button id="spat" type="button" aria-label="Predchádzajúca strana">‹</button>
+    <select id="vyber" aria-label="Prejsť na kapitolu"></select>
+    <span id="pocitadlo" class="pocitadlo" aria-live="polite"></span>
+    <button id="dalej" type="button" aria-label="Ďalšia strana">›</button>
+  </nav>
+  <p class="tip">Listuj ťahaním za roh strany, kliknutím na okraj alebo šípkami na klávesnici.</p>
+</main>
+<div id="meranie" aria-hidden="true"></div>
+<script src="pribeh.js"></script>
+<script src="js/page-flip.browser.js"></script>
+<script src="js/kniha.js"></script>
+</body>
+</html>
