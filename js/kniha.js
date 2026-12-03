@@ -19,7 +19,8 @@
   const ERB_KRIZ = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l32 32M36 4L4 36"/><path d="M20 6v6M17 9h6M20 28v6M17 31h6M6 20h6M9 17v6M28 20h6M31 17v6"/></svg>';
   const ERB_RUZA = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 3l4.2 12.8L37 20l-12.8 4.2L20 37l-4.2-12.8L3 20l12.8-4.2z"/><path d="M20 10l2.4 7.6L30 20l-7.6 2.4L20 30l-2.4-7.6L10 20l7.6-2.4z" fill="currentColor" stroke="none" opacity=".55"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>';
 
-  let pageFlip = null, mapaKapitol = [], pocetStran = 0, rozmer = '', aktRz = null;
+  let pageFlip = null, mapaKapitol = [], pocetStran = 0, rozmer = '', aktRz = null, knihaEl = null;
+  let navysenie = 0; const pokusy = {};
 
   function velkost() {
     const vw = innerWidth - (document.body.classList.contains('editor-otvoreny') && innerWidth >= 1100 ? 560 : 0), vh = innerHeight;
@@ -74,7 +75,7 @@
     meranie.style.height = rz.H + 'px';
     const strany = [];
     let cisloStrany = 1;
-    const rezerva = Math.ceil(rz.fs * 0.6);
+    const rezerva = Math.ceil(rz.fs * 0.6) + navysenie;
     let strana, telo;
     const preteka = () => {
       const l = telo.lastElementChild;
@@ -192,6 +193,7 @@
     vsetky.forEach((s, i) => { if (i > 0 && i < vsetky.length - 1) s.classList.add(i % 2 ? 'lava' : 'prava'); });
 
     const el = document.createElement('div');
+    knihaEl = el;
     obal.appendChild(el);
     vsetky.forEach(s => el.appendChild(s));
     pocetStran = vsetky.length;
@@ -212,6 +214,45 @@
     if (start == null && h) start = mapaKapitol[+h[1] - 1];
     if (start) pageFlip.turnToPage(Math.min(start, pocetStran - 1));
     aktualizuj(pageFlip.getCurrentPageIndex());
+    // kontrola v skutočnom prehliadači: nič nesmie byť odseknuté
+    el.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', naplanujKontrolu, { once: true }); });
+    requestAnimationFrame(skontroluj);
+    setTimeout(skontroluj, 1500);
+  }
+
+  // zmeria každú stranu tak, ako ju naozaj vykreslí prehliadač
+  function pretekajuce() {
+    if (!knihaEl || !aktRz) return [];
+    const zle = [];
+    knihaEl.querySelectorAll('.page').forEach(p => {
+      const t = p.querySelector('.telo');
+      if (!t || !t.lastElementChild) return;
+      const old = p.getAttribute('style');
+      p.setAttribute('style', `display:block;position:fixed;left:-99999px;top:0;width:${aktRz.W}px;height:${aktRz.H}px;visibility:hidden`);
+      const l = t.lastElementChild;
+      if (l.offsetTop + l.offsetHeight > t.clientHeight + 1 || t.scrollHeight > t.clientHeight + 1) zle.push(t);
+      if (old == null) p.removeAttribute('style'); else p.setAttribute('style', old);
+    });
+    return zle;
+  }
+  let tk; function naplanujKontrolu() { clearTimeout(tk); tk = setTimeout(skontroluj, 200); }
+  function skontroluj() {
+    const zle = pretekajuce();
+    if (!zle.length) return;
+    pokusy[rozmer] = (pokusy[rozmer] || 0) + 1;
+    if (pokusy[rozmer] <= 4) { navysenie += Math.ceil(aktRz.fs * 1.3); postav(true); return; }
+    // posledná poistka: na danej strane mierne zmenší písmo, aby sa všetko zmestilo
+    zle.forEach(t => {
+      const p = t.closest('.page'), old = p.getAttribute('style');
+      p.setAttribute('style', `display:block;position:fixed;left:-99999px;top:0;width:${aktRz.W}px;height:${aktRz.H}px;visibility:hidden`);
+      for (let f = 0.97; f >= 0.8; f -= 0.03) {
+        t.style.fontSize = `calc(var(--fs) * ${f.toFixed(2)})`;
+        t.querySelectorAll('figure img').forEach(im => { if (!im.dataset.w) { im.dataset.w = im.offsetWidth; im.dataset.h = im.offsetHeight; } im.style.width = Math.round(im.dataset.w * f) + 'px'; im.style.height = Math.round(im.dataset.h * f) + 'px'; im.style.maxHeight = 'none'; });
+        const l = t.lastElementChild;
+        if (l.offsetTop + l.offsetHeight <= t.clientHeight && t.scrollHeight <= t.clientHeight + 1) break;
+      }
+      if (old == null) p.removeAttribute('style'); else p.setAttribute('style', old);
+    });
   }
 
   function aktualnaKapitola(i) {
@@ -265,6 +306,7 @@
   window.Kniha = {
     data: () => K,
     prestav: () => postav(),
+    pretekajuce: () => pretekajuce().length,
     aktualnaKapitola: () => pageFlip ? aktualnaKapitola(pageFlip.getCurrentPageIndex()) : 0,
     docasnyObrazok(subor, url) { docasne[subor] = url; },
     async nastav(novy, naKapitolu) {

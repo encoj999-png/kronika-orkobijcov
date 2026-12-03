@@ -10,7 +10,8 @@ window.KronikaEditor = (() => {
   const ciste = d => JSON.parse(JSON.stringify(d, (k, v) => (k === '_w' || k === '_h' || k === '_src') ? undefined : v));
   const hash = d => { const s = JSON.stringify(ciste(d)); let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; };
 
-  let zaklad = null;           // hash verzie zo súboru pri načítaní
+  let zaklad = null;           // hash verzie, z ktorej vychádza to, čo je zobrazené
+  let prepisatAj = false;
   let d = null;                // pracovná kópia
   let vybrana = 0, vybraneMiesto = -1, zalozka = 'kapitola';
   const noveObrazky = {};      // subor -> dataURL (ešte neuložené na GitHub)
@@ -29,9 +30,14 @@ window.KronikaEditor = (() => {
     if (!k || !k.data) return subor;
     if (hash(k.data) === zaklad) { ls.del(KLUC); return subor; }
     const cas = k.cas ? new Date(k.cas).toLocaleString('sk-SK') : '';
+    if (k.naGithube) {
+      // uložené na GitHub, ale stránka sa ešte neobnovila
+      if (k.predHash === zaklad) { zaklad = hash(k.data); return k.data; }
+      ls.del(KLUC); return subor;
+    }
     if (k.zakladHash === zaklad) {
-      oznam(k.naGithube ? 'Tvoje zmeny sú odoslané na GitHub. Zverejnenie trvá minútu-dve, dovtedy vidíš svoju verziu.' : 'Zobrazuje sa tvoja upravená verzia z tohto prehliadača. Ostatní ju uvidia až po uložení na GitHub.',
-        k.naGithube ? [] : [['Zahodiť moje zmeny', () => { ls.del(KLUC); location.reload(); }]]);
+      oznam('Zobrazuje sa tvoja upravená verzia z tohto prehliadača. Ostatní ju uvidia až po uložení na GitHub.',
+        [['Zahodiť moje zmeny', () => { ls.del(KLUC); location.reload(); }]]);
       return k.data;
     }
     oznam(`Kronika bola medzitým zmenená. Tvoje staršie úpravy z ${cas} sú odložené.`, [
@@ -40,6 +46,40 @@ window.KronikaEditor = (() => {
     ]);
     return subor;
   }
+
+  function precitaj(txt) {
+    try { const w = {}; new Function('window', txt)(w); return w.KRONIKA && w.KRONIKA.kapitoly ? w.KRONIKA : null; } catch (e) { return null; }
+  }
+
+  /* ---------- živé načítanie zmien od ostatných ---------- */
+  let poslednaZnama = null;
+  async function skontrolujNovuVerziu() {
+    if (location.protocol === 'file:' || document.hidden) return;
+    let txt;
+    try { const r = await fetch('pribeh.js?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; txt = await r.text(); } catch (e) { return; }
+    const data = precitaj(txt); if (!data) return;
+    const h = hash(data);
+    if (h === zaklad || h === poslednaZnama) return;
+    const k = ls.get(KLUC);
+    if (k && k.naGithube) {
+      if (h === k.predHash) return;              // GitHub ešte nezverejnil moju zmenu
+      ls.del(KLUC); zaklad = h;
+      if (h === hash(k.data)) return;            // moja zmena je už zverejnená
+      window.Kniha.nastav(data); oznam('Kronika bola aktualizovaná.'); return;
+    }
+    const mamKoncept = (k && k.data) || (panel && !panel.hidden);
+    if (mamKoncept) {
+      poslednaZnama = h;
+      oznam('Niekto iný práve upravil kroniku.', [['Načítať jeho verziu (moje neuložené zmeny sa zahodia)', () => { ls.del(KLUC); zaklad = h; if (panel) zavri(); window.Kniha.nastav(data); }]]);
+      return;
+    }
+    zaklad = h;
+    window.Kniha.nastav(data);
+    oznam('Kronika bola práve aktualizovaná.');
+    setTimeout(() => { const el = document.getElementById('ed-oznam'); if (el && /aktualizovaná/.test(el.textContent)) el.remove(); }, 6000);
+  }
+  addEventListener('load', () => { setTimeout(skontrolujNovuVerziu, 1500); setInterval(skontrolujNovuVerziu, 45000); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) skontrolujNovuVerziu(); });
 
   /* ---------- zápis pribeh.js ---------- */
   const js = v => JSON.stringify(v);
@@ -316,12 +356,27 @@ ${miesta}
     };
     const btn = telo.querySelector('#ed-gh'); btn.disabled = true;
     try {
+      // kontrola, či medzitým kroniku neupravil niekto iný
+      hlas('Kontrolujem, či kroniku medzitým neupravil niekto iný…');
+      const g = await fetch(api + 'pribeh.js?ref=' + encodeURIComponent(vetva), { headers: hl, cache: 'no-store' });
+      if (g.status === 401) throw new Error('Token nie je platný.');
+      if (g.ok && !prepisatAj) {
+        const j = await g.json();
+        const txt = new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), c => c.charCodeAt(0)));
+        const vzdialene = precitaj(txt);
+        if (vzdialene && hash(vzdialene) !== zaklad && hash(vzdialene) !== hash(d)) {
+          prepisatAj = true;
+          throw new Error('Medzitým kroniku upravil niekto iný. Ak klikneš znova na Uložiť, jeho zmeny prepíšeš. Inak zatvor úpravy a počkaj, kým sa jeho verzia načíta.');
+        }
+      }
       const obr = Object.entries(noveObrazky);
       for (let i = 0; i < obr.length; i++) { hlas(`Nahrávam obrázok ${i + 1} z ${obr.length}…`); await uloz(obr[i][0], obr[i][1].split(',')[1], 'Kronika: nový obrázok ' + obr[i][0]); }
       hlas('Ukladám text kroniky…');
       await uloz('pribeh.js', b64Text(doSuboru(d)), 'Kronika: úprava textu');
       obr.forEach(([s]) => delete noveObrazky[s]);
-      ls.set(KLUC, { data: ciste(d), zakladHash: zaklad, cas: Date.now(), naGithube: true });
+      prepisatAj = false;
+      ls.set(KLUC, { data: ciste(d), predHash: zaklad, cas: Date.now(), naGithube: true });
+      zaklad = hash(d);
       window.Kniha.nastav(JSON.parse(JSON.stringify(d)));
       hlas('Uložené na GitHub. Zverejnenie trvá zvyčajne 1–2 minúty.');
     } catch (e) {
@@ -339,5 +394,5 @@ ${miesta}
     nav.appendChild(b);
   });
 
-  return { zaciatocneData, doSuboru };
+  return { zaciatocneData, doSuboru, skontrolujNovuVerziu };
 })();

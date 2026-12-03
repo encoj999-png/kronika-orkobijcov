@@ -141,3 +141,72 @@ figcaption{font-style:italic;font-size:calc(var(--fs)*.8);color:var(--ink-soft);
 /* hidden measuring page */
 #meranie{position:absolute;left:-9999px;top:0;visibility:hidden}
 #meranie .page{position:relative;width:100%;height:100%}
+
+/* mapa na úvodnej dvojstrane */
+.mapa-strana .mapa-pole{position:absolute;inset:0}
+.mapa-strana .mapa-pole svg{display:block;width:100%;height:100%}
+.page.mapa-strana.lava{box-shadow:inset -34px 0 40px -28px rgba(70,40,10,.6)}
+.page.mapa-strana.prava{box-shadow:inset 34px 0 40px -28px rgba(70,40,10,.6)}
+
+/* ---------- editor ---------- */
+.ed-otvor{width:auto!important;padding:0 18px!important;font-size:15px!important}
+.ed-oznam{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(900px,96vw);background:rgba(239,226,195,.95);color:#2b1d12;border-radius:10px;padding:8px 12px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.ed-oznam button{font:inherit;font-size:14px;border:1px solid #7d6a48;background:#fff8e8;color:#2b1d12;border-radius:16px;min-height:36px;padding:0 12px;cursor:pointer}
+.ed-oznam .ed-x{border:0;background:none;font-size:22px;min-width:36px}
+.editor{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(560px,100vw);display:flex;flex-direction:column;
+  background:#f3e8cf;color:#2b1d12;box-shadow:-18px 0 50px rgba(0,0,0,.6);font:16px/1.45 "EB Garamond",Georgia,serif}
+.editor[hidden]{display:none}
+.ed-hlava{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
+.ed-hlava h2{margin:0;font:700 22px/1.1 "Cinzel",serif}
+.ed-zavriet{width:44px;height:44px;border:0;background:none;font-size:30px;cursor:pointer;color:#2b1d12}
+.ed-zalozky{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid #cdb98f;overflow-x:auto}
+.ed-zalozky button{flex:none;font:600 15px "Cinzel",serif;border:0;background:none;padding:12px 12px;cursor:pointer;color:#5a4430;border-bottom:3px solid transparent}
+.ed-zalozky button[aria-selected=true]{color:#7d2a17;border-bottom-color:#7d2a17}
+.ed-telo{flex:1;overflow:auto;padding:14px 18px 20px}
+.ed-telo h3{font:700 16px "Cinzel",serif;margin:20px 0 8px;color:#7d2a17}
+.ed-pata{display:flex;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid #cdb98f;background:#efe2c3}
+.ed-stav{flex:1;font-size:14px;color:#3d5a2a}.ed-stav.chyba{color:#9a2414}
+.ed-pole{display:flex;flex-direction:column;gap:4px;margin:0 0 12px}
+.ed-pole>span{font-size:14px;color:#5a4430}
+.ed-pole small{color:#7d6a48}
+.editor input[type=text],.editor input[type=number],.editor input[type=password],.editor select,.editor textarea{
+  font:16px/1.4 "EB Garamond",Georgia,serif;color:#2b1d12;background:#fffaf0;border:1px solid #bfa77a;border-radius:6px;padding:8px 10px;min-height:44px;width:100%}
+.editor textarea{min-height:110px;resize:vertical}
+.editor textarea.ed-velky{min-height:46vh;font-size:16.5px;line-height:1.55}
+.editor :focus-visible{outline:2px solid #7d2a17;outline-offset:1px}
+.editor button{font:15px "EB Garamond",Georgia,serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #9c8459;background:#fff8e8;color:#2b1d12;cursor:pointer}
+.editor button:hover{background:#fff1d0}
+.editor button:disabled{opacity:.5;cursor:default}
+.editor .ed-hlavne{background:#7d2a17;color:#fff3df;border-color:#5c1d0f;font-weight:600;min-height:44px}
+.editor .ed-hlavne:hover{background:#962f19}
+.editor .ed-nebezp{color:#9a2414;border-color:#c7957f}
+.ed-riadok{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.ed-riadok select{flex:1}
+.ed-male button{font-size:14px}
+.ed-pomoc{font-size:14px;color:#6a5238;margin:-4px 0 12px}
+.ed-pomoc summary{cursor:pointer;color:#7d2a17}
+.ed-dva{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ed-check{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:15px}
+.ed-check input{width:20px;height:20px}
+.ed-tlac-subor{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px dashed #9c8459;cursor:pointer;background:#fff8e8}
+.ed-obrazok{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #dcc9a0}
+.ed-obrazok img{width:96px;height:96px;object-fit:cover;border-radius:6px;background:#e5d6b2}
+.ed-obrazok .ed-pole{margin-bottom:6px}
+.ed-uzke{width:110px;margin:0!important}
+.ed-subor{flex:1;font-size:13px;color:#7d6a48;overflow-wrap:anywhere}
+.ed-mapa{border:1px solid #bfa77a;border-radius:6px;background:#efe2c3;cursor:crosshair;margin:0 0 10px}
+.ed-mapa svg{display:block;width:100%;height:auto}
+.ed-miesto{display:grid;grid-template-columns:32px 1fr 1fr;gap:6px;padding:8px 6px;border-bottom:1px solid #dcc9a0;border-radius:6px}
+.ed-miesto.vybrane{background:#f9e9c6}
+.ed-miesto select,.ed-miesto input{min-height:38px!important;padding:4px 8px!important;font-size:15px!important}
+.ed-miesto>select{grid-column:span 1}
+.ed-miesto>button{min-height:38px;width:38px;padding:0;justify-self:end}
+.ed-vyber{display:flex;align-items:center;justify-content:center;grid-row:span 3}
+.ed-vyber input{width:20px;height:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:1100px){body.editor-otvoreny .stage{margin-right:560px;width:auto}}
+@media (max-width:600px){.ed-dva{grid-template-columns:1fr}.ed-otvor{padding:0 10px!important;font-size:13px!important}}
+.editor .ed-zalozky button{border:0;border-radius:0;background:none;min-height:44px;border-bottom:3px solid transparent;font:600 15px "Cinzel",serif;color:#5a4430}
+.editor .ed-zalozky button[aria-selected=true]{color:#7d2a17;border-bottom-color:#7d2a17}
+.editor .ed-zavriet{border:0;background:none;font-size:30px;width:44px;padding:0}
+@media (max-width:600px){.pocitadlo{display:none}.ovladanie select{max-width:40vw}.ovladanie{max-width:100%}}
