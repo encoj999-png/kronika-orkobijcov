@@ -438,7 +438,9 @@ Thalia však stále nebola celkom sama sebou. O tri dni sa má na okraji Zelené
       { nazov: "Hromostrom", poznamka: "dračí kultisti", x: 585, y: 368, stav: "zname", strana: "dole" },
       { nazov: "Icespire Peak", poznamka: "brloh ľadového draka", x: 1072, y: 650, stav: "zname", znak: "drak", strana: "vpravo" },
       { nazov: "Leilon", x: 548, y: 885, stav: "zname", znak: "mesto", strana: "vpravo" },
-      { nazov: "Búrková veža", poznamka: "posledný Talosov pustovník", x: 500, y: 812, stav: "zname", znak: "veza", strana: "vpravo" }
+      { nazov: "Búrková veža", poznamka: "posledný Talosov pustovník", x: 500, y: 812, stav: "zname", znak: "veza", strana: "vpravo" },
+      { nazov: "Axeholm", x: 690, y: 825, stav: "navstivene", znak: "hrad", strana: "vpravo" },
+      { nazov: "Dračia mohyla", x: 492, y: 507, stav: "navstivene", strana: "vpravo" }
     ]
   }
 };
